@@ -1,0 +1,4 @@
+# Ignore any accidental generated supporting files if they appear
+**/pom.xml
+**/README.md
+**/.gitignore

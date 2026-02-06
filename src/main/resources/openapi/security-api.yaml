@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: Security Service API
+  description: API для проверки сотрудников службой безопасности.
+  version: 1.0.0
+
+servers:
+  - url: http://security-host:8080/api/v1
+    description: Security Service API v1
+
+paths:
+  /security/check:
+    post:
+      summary: Проверка сотрудника службой безопасности
+      operationId: checkSecurity
+      tags: [ Security ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityCheckRequestDto'
+      responses:
+        '200':
+          description: Проверка выполнена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityCheckResponseDto'
+        '400':
+          $ref: './common-models.yaml#/components/responses/BadRequest'
+        '401':
+          $ref: './common-models.yaml#/components/responses/Unauthorized'
+        '403':
+          $ref: './common-models.yaml#/components/responses/Forbidden'
+        '404':
+          $ref: './common-models.yaml#/components/responses/NotFound'
+        '500':
+          $ref: './common-models.yaml#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    SecurityCheckRequestDto:
+      type: object
+      required: [ requestId, type, name, surname, cvUuid ]
+      properties:
+        requestId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1
+        type:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: "^[a-zA-Z0-9_-]+$"
+          example: relocation
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Ivan
+        surname:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: Ivanov
+        cvUuid:
+          type: string
+          format: uuid
+          example: be64a8c6-b308-4458-9a84-0035e3ca07e8
+
+    SecurityCheckResponseDto:
+      type: object
+      required: [ requestId, passed ]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: ID проверки в security-service
+          example: 10
+        requestId:
+          type: integer
+          format: int64
+          example: 1
+        passed:
+          type: boolean
+          example: true

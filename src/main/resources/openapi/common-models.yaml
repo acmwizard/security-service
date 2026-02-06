@@ -1,0 +1,95 @@
+openapi: 3.0.3
+
+info:
+  title: Common Models and Errors
+  description: Общие модели данных и стандартные ответы ошибок для всех микросервисов
+  version: 1.0.0
+
+components:
+
+  # ============================================================
+  # Schemas (DTO)
+  # ============================================================
+  schemas:
+
+    ApiErrorResponseDto:
+      type: object
+      description: Унифицированный DTO ответа при возникновении ошибок
+      required:
+        - statusCode
+        - message
+        - timeStamp
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+          description: HTTP статус код ошибки
+          example: 404
+        message:
+          type: string
+          description: Текстовое описание ошибки или сообщение валидации
+          example: "Onboarding request not found"
+        timeStamp:
+          type: string
+          format: date-time
+          description: Время возникновения ошибки (ISO-8601)
+          example: "2025-06-17T15:09:04.518Z"
+
+  # ============================================================
+  # Reusable Responses
+  # ============================================================
+  responses:
+    BadRequest:
+      description: Ошибка валидации данных или некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponseDto'
+          example:
+            statusCode: 400
+            message: "Ошибка валидации: budget должен быть больше 0"
+            timeStamp: "2025-06-17T15:09:04.518Z"
+
+    Unauthorized:
+      description: Пользователь не прошел аутентификацию (нет токена или он неверен)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponseDto'
+          example:
+            statusCode: 401
+            message: "Full authentication is required to access this resource"
+            timeStamp: "2025-06-17T15:09:04.518Z"
+
+    Forbidden:
+      description: Доступ запрещен (не хватает прав/ролей)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponseDto'
+          example:
+            statusCode: 403
+            message: "Access is denied"
+            timeStamp: "2025-06-17T15:09:04.518Z"
+
+    NotFound:
+      description: Запрашиваемый ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponseDto'
+          example:
+            statusCode: 404
+            message: "Relocation Request with id=123 not found"
+            timeStamp: "2025-06-17T15:09:04.518Z"
+
+    InternalServerError:
+      description: Внутренняя ошибка сервера (необработанное исключение)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiErrorResponseDto'
+          example:
+            statusCode: 500
+            message: "Internal Server Error"
+            timeStamp: "2025-06-17T15:09:04.518Z"
